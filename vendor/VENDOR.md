@@ -14,7 +14,7 @@ reference player the tests compare against. Our changed copy is the project's `s
 Versions 1.36.47 (Debian, woody), .57 (Fedora) and .59 (Debian) were also fetched and compared
 before choosing .60 (below); they aren't part of the project.
 
-## What changed after 1.36.57 (the user's SIDPLAY/w version)
+## What changed after 1.36.57 (the developer's SIDPLAY/w version)
 
 The emulation files (`6510_`, `6581_`, `envelope`, `mixing`, `samples`, `wave6581.h`,
 `wave8580.h`, `fixpoint.h`, `emucfg.h`) are **identical from .57 to .60**, so .60 sounds the same.

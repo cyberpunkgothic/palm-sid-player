@@ -33,7 +33,7 @@
 /* Settings, saved with PrefSetAppPreferences.  clock: 0 = the tune's own (PAL if it doesn't say),
    1 = force PAL, 2 = force NTSC.  volume: in steps of 5%, 0-VOL_MAX (20 = 100%, libsidplay's own
    level, as v1.0 played; 200% is the most: on the TX's speaker more was uncomfortably loud and
-   clipped, and 100% was too loud on earbuds).  The defaults are the user's SIDPLAY/w settings.
+   clipped, and 100% was too loud on earbuds).  The defaults are the developer's SIDPLAY/w settings.
    (Version 1, v1.0, had no volume: its settings are kept.  Version 2, a test build, counted in tens
    of per cent up to 400%.) */
 typedef struct { UInt8 version, chip, filter, clock, volume, curve, engine; } SidPrefs;

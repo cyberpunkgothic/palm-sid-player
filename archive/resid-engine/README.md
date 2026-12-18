@@ -29,6 +29,6 @@ To put it back (see git history for the exact lines, if it has been committed; o
 4. Builds: the reSID sources and `residengine.cpp` in `tools/blob_build.sh` (with `-Isrc/resid`) and,
    with `/DSIDPLAYER_RESID`, in `tools/pc_build.bat` (`sid2wav -resid` for comparisons).
 
-Tests then: ARM core against the PC renderer, 128/128 identical (all user tunes, both chips, both
+Tests then: ARM core against the PC renderer, 128/128 identical (all of the developer's tunes, both chips, both
 curves, 44.1 and 22.05 kHz); the settings test with both engines.
 

@@ -9,15 +9,15 @@ semver (a leading zero), which may be why.  V2 is Latest.  Release tags from now
 leading zeros, published with --latest.  Tested on the real Palm TX (tests/TX_CHECKLIST.md: all
 passed; Speed Test under 20% with the filter on, under 10% off), the TX simulator, and CloudpilotEmu
 (Tungsten E2, E3v2, deNVFS E2, rePalm; an OS 4 m515 refuses politely).  The device fixes on the way
-are under "Device compatibility" below.  The repository leaves out the user's tunes (tests/tunes/user,
+are under "Device compatibility" below.  The repository leaves out the developer's tunes (tests/tunes/user,
 including the extra local render cases in local_cases.json) and anything about the Casio (CASIO.md,
 excluded through .git/info/exclude).  The milestone notes below are the history.
 
-**Version 1.01 (2026-11-13): a volume setting.**  The user found the TX quiet, and the
+**Version 1.01 (2026-11-13): a volume setting.**  The developer found the TX quiet, and the
 system volume controls don't reach it: a sound stream plays at unity gain unless the app calls
 SndStreamSetVolume (with sndGameVolume etc. it would follow Preferences).  libsidplay's mono mix leaves
 room for four voices, so tunes peak at about half of full scale (measured: 35-55%, Supremacy 19%).
-Now Settings has a Volume slider, 0-200% in steps of 5% (the user, on the TX: 200% is a comfortable
+Now Settings has a Volume slider, 0-200% in steps of 5% (the developer, on the TX: 200% is a comfortable
 most on the speaker, 400% was uncomfortably loud and clipped, 100% too loud on earbuds).  Its track
 and thumb are our own bitmaps (tools/gen_slider.py; the stock track's marks didn't match): long marks
 at 0/100/200%, short every 25%, placed by Palm OS's thumb formula (left = value * (width - thumb
@@ -26,10 +26,10 @@ read and kept; the 10-400% test build's version 2 is converted), applied in the 
 256 leaves the samples untouched, so test_render.py stays 19/19).  It changes live while the slider
 moves (it's a single word the stream callback reads), Cancel restores it, and a volume change alone
 doesn't restart the song.  tests/blob_harness.c takes -v VOL; checked under qemu: 200% = x2 exactly,
-400% = x4 with clipping (Elite: 3% of samples).  Both apps; MANUAL.md/.txt updated.  Tested by the user
+400% = x4 with clipping (Elite: 3% of samples).  Both apps; MANUAL.md/.txt updated.  Tested by the developer
 on the TX (the scale lines up, the volume is saved between sessions), released as v1.01.
 
-**Bright filter curve (2026-11-15, in V2):** confirmed by the user: both apps work, and Elvira
+**Bright filter curve (2026-11-15, in V2):** confirmed by the developer: both apps work, and Elvira
 plays with the right filter (Auto chip, Bright) with its drum hiss.  Settings' Filter row was then
 Off / Original / Bright (default Bright; Off later removed, below).  Bright replaces libsidplay's low-pass table with reSIDfp's
 measured cut-off curve (libsidplayfp/Sidplay3 at its default filter setting, 0.5) for the chip chosen in
@@ -43,7 +43,7 @@ ARM core vs PC 64/64 identical (16 tunes, both chips, 44.1 and 22.05 kHz).  Core
 (test_render 19/19, sidcore 19/19); settings_check now covers the curve (24/24, both directions).
 Prefs version 4: the curve in v3's spare byte; v1.01's settings are kept and get Bright.  Same cost per
 sample as Original.  The Sidplay3 fork uses the same header and gives byte-identical Bright renders.
-**Auto chip (same day, user asked):** Settings' chip row is Auto / 6581 / 8580 (default Auto: the tune's
+**Auto chip (same day, the developer asked):** Settings' chip row is Auto / 6581 / 8580 (default Auto: the tune's
 own chip from its PSID v2+ header, 8580 if it doesn't say; the clock already had Auto).  Prefs v4 field
 `chip` (0 8580, 1 6581, 2 auto); older prefs: 8580 (the old default) becomes Auto, 6581 stays.  Core:
 SC_CONFIG a1 = 2; the core sets the chip in SC_LOAD from the file header BEFORE creating the tune
@@ -52,10 +52,10 @@ the chip after loading but before the first song start gave slightly different s
 with Bright (one-step voice differences, not on the PC); setting it before the tune is created, or via
 Settings after a song has played, matches a fixed chip exactly.  Checked: ARM auto = PC fixed chip (8/8,
 both curves, start and via Settings: tests/blob_harness.c -chip auto, BLOB_POSTCONFIG=1), settings_check
-36/36 on three tunes.  Why: the user prefers reSID-like highs for filtered
+36/36 on three tunes.  Why: the developer prefers reSID-like highs for filtered
 drums (e.g. Elvira tune 1, whose noise drum libsidplay's curve nearly silences).
 
-**Engines: libsidplay 1 and cRSID (2026-11-15, released in V2; confirmed by the user on the TX).**
+**Engines: libsidplay 1 and cRSID (2026-11-15, released in V2; confirmed by the developer on the TX).**
 Settings has an Engine row, libsidplay | cRSID (prefs v5: `engine` in a seventh byte, 0 libsidplay,
 2 cRSID; core SC_CONFIG a5).  cRSID (Hermit, 2022, WTFPL, src/crsid; changes in src/crsid/SIDPLAYER.md)
 runs the tune on its own cycle-exact 6510, CIA and VIC, so it plays RSID tunes; libsidplay 1 can't load
@@ -68,11 +68,11 @@ start song, chip (Auto: the header's, 8580 if unsaid) and clock follow libsidpla
 still loads every file first (song list, details); for RSID the details come from the header.
 Checked: the core's cRSID output is sample-identical to a standalone cRSID build (Elvira PSID, Ghostbusters
 RSID); with sample mode off the old Ghostbusters loses its speech (first 3 s silent), with it on it plays.
-Palm TX Speed Test (user): Elvira 10% libsidplay + Bright, 27% cRSID; old Ghostbusters (PlaySID samples)
+Palm TX Speed Test (the developer): Elvira 10% libsidplay + Bright, 27% cRSID; old Ghostbusters (PlaySID samples)
 29% cRSID; HVSC Ghostbusters (RSID, speech) 63% cRSID, smooth.  Core 241 KB + 412 KB bss (cRSID's C64:
 four 64 KB banks); arena 640 KB as before (peak 405 KB).  The simulator's DLL can't build cRSID (its 6510
 is GCC nested functions): src/core/crsidstub.c, so there libsidplay plays and RSID doesn't load.
-**Filter row (user):** Original | Bright only; Off is gone (prefs `filter` forced on).  cRSID has its own
+**Filter row (the developer):** Original | Bright only; Off is gone (prefs `filter` forced on).  cRSID has its own
 filter, so with cRSID chosen the row shows Original greyed out: the real push buttons are hidden (they
 keep libsidplay's choice and take no taps) and grey ones are drawn in their place (drawGreyPush; Palm OS
 push buttons have no disabled look); choosing libsidplay again shows the real ones as they were.  The
@@ -81,7 +81,7 @@ About box credits Hermit (the WTFPL asks for it).
 - reSID 0.16 as a third engine (libsidplay 1 runs the tune, every SID write fed to reSID in order through
   `sidWriteHook`/`sidEmuFillOverride`, which stay in 6510_/6581_.cpp unset), tuned like reSIDfp
   (measured curves, 2-cycle filter steps, stronger resonance): ARM vs PC 128/128, 15% on the TX.  The
-  user found cRSID sounds almost the same, so it was taken out: archive/resid-engine (README there).
+  the developer found cRSID sounds almost the same, so it was taken out: archive/resid-engine (README there).
   Lesson: register snapshots per player call lose Elvira's drum (gate off/on within one call).
 - The newest reSID (VICE 3.10, reSID 1.0 underneath): 21.4 MB of filter tables (17.2 MB with the old
   8580 filter) built at start-up in soft-float, about 32 billion instructions (minutes on the TX), and
@@ -99,14 +99,14 @@ predict the TX well: about 190M instructions per second of audio = 100% of the T
 timings do not (they put libsidplay2 at ~46%).
 
 **How the engines were chosen (2026-11-15).**
-*What the user wanted, in order:* (1) keep SIDPLAY/w's original sound (libsidplay 1) as the default;
+*What the developer wanted, in order:* (1) keep SIDPLAY/w's original sound (libsidplay 1) as the default;
 (2) the highs newer players keep, which libsidplay 1's filter curve removes (Elvira tune 1's filtered
 noise drum was the test case throughout); (3) RSID tunes, which libsidplay 1 can't load; (4) smooth
 playback on the TX with headroom, judged by the app's Speed Test; (5) nothing that can't be published:
 GPL-compatible licences and no copyrighted ROM images.
 *How candidates were judged:* each was built for the Palm core's target (ARMv4T, software floating
 point, -O2) and its cost counted under qemu as ARM instructions per second of audio, on 10 s of Elvira
-tune 1 (start-up counted separately); sound was judged by the user listening to WAV renders (copied to
+tune 1 (start-up counted separately); sound was judged by the developer listening to WAV renders (copied to
 build/engine_compare) against SIDPLAY/w and Sidplay3; the finalists went into test builds of the app
 for the TX Speed Test.  Ear and Speed Test decided; the counts only shortlisted.
 *The steps:*
@@ -125,28 +125,28 @@ for the TX Speed Test.  Ear and Speed Test decided; the counts only shortlisted.
    0.13's noise and envelope bugs fixed.
 4. **reSID 0.16 by ear.** Its own 6581 curve is dark (cut-off register 0x60 = 1.6 kHz), so Elvira's drum
    lost its hiss as in libsidplay; the 8580 kept it.  Tuned toward reSIDfp: its measured cut-off
-   curves, 2-cycle filter steps (cut-off up to 16 kHz) and stronger resonance.  The user: "sounds almost
+   curves, 2-cycle filter steps (cut-off up to 16 kHz) and stronger resonance.  The developer: "sounds almost
    the same" as Sidplay3.  Built in as a third engine (libsidplay 1 runs the tune; every SID write
    passed on in order: snapshots per player call lost the drum).  TX: 15% (libsidplay 10%).
 5. **The newest reSID** (VICE 3.10), to see if it was worth backporting: 21.4 MB of tables, ~32 billion
-   instructions of start-up (minutes on the TX), ~90M/s to play.  Discarded by the user.
+   instructions of start-up (minutes on the TX), ~90M/s to play.  Discarded by the developer.
 6. **RSID.** Two ways to run a real C64 environment: cRSID (its own 6510/CIA/VIC) or libsidplay2 2.1.1
    (libsidplay 1's successor, made for reSID 0.16, so it would keep the tuned reSID sound).  cRSID went
-   in as a test engine first: TX 27% on Elvira, sound liked by the user.  libsidplay2 + the tuned reSID
+   in as a test engine first: TX 27% on Elvira, sound liked by the developer.  libsidplay2 + the tuned reSID
    followed for RSID (after fixing the curve landing in the wrong chip's table): TX 79% on the RSID
    Ghostbusters, with its speech lagging; cRSID played the same tune at 63%, smoothly.  libsidplay2
    also needs the real Commodore ROMs.
-7. **The decision (user):** libsidplay 1 and cRSID only.  cRSID sounds almost exactly like the tuned
+7. **The decision (the developer):** libsidplay 1 and cRSID only.  cRSID sounds almost exactly like the tuned
    reSID on the TX, plays RSID and PlaySID-sample rips itself, and needs no ROMs; so reSID was taken out
    (archived, at 15% it is the cheaper of the two newer-style engines) and libsidplay2 removed.  cRSID
-   then plays every tune itself when chosen, with no fallback (the user: it was built for these tunes).
+   then plays every tune itself when chosen, with no fallback (the developer: it was built for these tunes).
 *Why libsidplay stays the default:* it is the sound the player was made for, and it costs well under
 half of cRSID (10% against 27% on the TX), which leaves the most headroom.
 
 Status: milestone 1 built 2026-11-07: tools\pc_build.bat (MSVC, 32-bit) builds the unchanged
 libsidplay 1.36.60 + src\pc\sid2wav.cpp -> build\pc\sid2wav.exe; test WAVs in build\wav
-(44.1 kHz 16-bit mono, 8580 waveforms, filter on, tune's clock: the user's SIDPLAY/w settings).
-Renders are repeatable byte for byte.  User compared with SIDPLAY/w (tunes from the user's collection,
+(44.1 kHz 16-bit mono, 8580 waveforms, filter on, tune's clock: the developer's SIDPLAY/w settings).
+Renders are repeatable byte for byte.  The developer compared with SIDPLAY/w (tunes from the developer's collection,
 including Elvira - The Arcade Game track 1): "sounds identical".  MILESTONE 1 DONE.
 
 Milestone 3 (Palm app) BUILT 2026-11-07, works in the TX simulator (real TX: see the status above):
@@ -164,7 +164,7 @@ Milestone 3 (Palm app) BUILT 2026-11-07, works in the TX simulator (real TX: see
     loaded plays the selected one (or the first); page keys move a page, the 5-way up/down one line;
     the list shows names without ".sid" and with '_' as spaces (truncated with an ellipsis).
     Not ported (skin only): level meters, block counts, the C64 screen.
-  - Checked by the user in the TX simulator (2026-11-08): both apps install side by side, launch and
+  - Checked by the developer in the TX simulator (2026-11-08): both apps install side by side, launch and
     play.
   - Settings (2026-11-08, both apps, Options > Settings...): SID chip 6581/8580 (default 8580), filter
     on/off (on), clock Auto/PAL/NTSC (Auto = the tune's own, PAL if it doesn't say).  Saved with
@@ -173,7 +173,7 @@ Milestone 3 (Palm app) BUILT 2026-11-07, works in the TX simulator (real TX: see
     change speed mid-song).  tests/settings_check.c (built by tools/settings_check.bat): changing settings with a
     tune loaded then restarting is bit-identical to a fresh start, all 12 combinations.  Note: in
     libsidplay 1 the chip setting only picks the combined-waveform tables (the filter is the same), so
-    most tunes sound identical either way: of the 16 test tunes only Chevy Chase differs.  Checked by the user
+    most tunes sound identical either way: of the 16 test tunes only Chevy Chase differs.  Checked by the developer
     in the simulator, 2026-11-08: works in both apps.
   run_sim.bat starts the TX simulator; test tunes in <simulator>\Card1\SID.
 - Both apps: list .sid files in /SID on the card, play the tapped one, < > change song, Play/Pause,
@@ -191,7 +191,7 @@ Milestone 3 (Palm app) BUILT 2026-11-07, works in the TX simulator (real TX: see
   any library code is linked in.  (-fcall-used-d2 kept as a precaution: traps may change d2.)
 - Debug aids in main.c: DEBUG_LOG (writes /sidlog.txt on the card), SIM_SOUND (0 = silent simulator).
   The simulator's own error log: <simulator>\ErrorLog.txt.  MemHeapCheck crashes this simulator.
-- Checked by the user in the simulator (2026-11-07): playback, < >, Play/Stop, landscape, About, leaving
+- Checked by the developer in the simulator (2026-11-07): playback, < >, Play/Stop, landscape, About, leaving
   to the launcher (the early "Invalid chunk ptr" on exit is gone: it was the memset bug).  Song info is
   centred between the list and the buttons.
 - Icon: tools/gen_icon.py (C= logo in the Palm OS 5 launcher style: skewed + extruded, black outline,
@@ -210,7 +210,7 @@ Milestone 3 (Palm app) BUILT 2026-11-07, works in the TX simulator (real TX: see
   other memory is read to push the relocated code out of the XScale's write-back data cache (Palm OS
   has no public cache call; the instruction cache can't be cleared from an app, but could only hold
   stale lines if other code ran at those addresses recently).  Test plan: tests/TX_CHECKLIST.md.
-  Checked by the user in the simulator (2026-11-08): both apps fine; Speed Test 0.00-0.03 s per 10 s
+  Checked by the developer in the simulator (2026-11-08): both apps fine; Speed Test 0.00-0.03 s per 10 s
   there (the PC's speed: the PC build makes 100 s in ~0.17 s; the Palm timer counts in 0.01 s).
 - ON HOLD (2026-11-09) until the TX arrives: next step is tests/TX_CHECKLIST.md on the device.
 - To check on the TX: sound (native callback, soft-float speed), the tall layout on the device, and which
@@ -219,14 +219,14 @@ Milestone 3 (Palm app) BUILT 2026-11-07, works in the TX simulator (real TX: see
 Milestone 2 DONE (2026-11-07):
 - Our copy of libsidplay is src\core (vendor\ stays untouched).  tools\pc_build.bat builds
   sid2wav_ref (vendor), sid2wav (src\core) and sid2wav_fixed (src\core, fixed-point filter).
-- tests\test_render.py: 19 cases (tunes from the user's collection in tests\tunes\user, not in the
+- tests\test_render.py: 19 cases (tunes from the developer's collection in tests\tunes\user, not in the
   repository; 60 s each) checked byte for byte against tests\golden.json (made from sid2wav_ref); --compare A B measures two builds.
 - Step 1, fixed-point filter: libsidplay's old `fixed` class no longer compiles, so the filter has a
   plain 16.16 integer version (6581_.cpp waveCalcFilter, tables in eeconfig.cpp, FILTER_BITS in
   mytypes.h).  Against the float reference: 9 of 19 identical, the rest differ by single filter-output
   steps, 45-86 dB down.  For scale: the same unchanged code built with x87 floats (as 2002 compilers
   did) differs from the reference by 36-52 dB on every tune.  20 bits barely helps; 24 overflows.
-  User (blind test): slight harshness on sharp sounds with the fixed filter.  Cause found with a
+  The developer (blind test): slight harshness on sharp sounds with the fixed filter.  Cause found with a
   side-by-side check (FILTER_CHECK build): the filter settles towards whole numbers and libsidplay
   truncates, so tiny rounding differences flip output steps (12% of low-pass samples in one test tune).
   More bits cannot fix that.
@@ -287,7 +287,7 @@ Milestone 2 DONE (2026-11-07):
        2 strd + 1 ldrd.  Now -march=armv4t, still -mtune=xscale (ARMv4T instructions, scheduled for
        the XScale); the libraries were already the ARMv4T ones; tools/blob_build.sh fails if any
        ARMv5-only instruction appears; the stack switch returns with bx lr (a pop into pc can't return
-       to Thumb on ARMv4T).  19/19 tunes still identical.  Speed on the real TX (2026-11-13, user's
+       to Thumb on ARMv4T).  19/19 tunes still identical.  Speed on the real TX (2026-11-13, the developer's
        Speed Test, the ARMv4T build with the float filter): under 20% of the processor on every tune
        tried, so the fixed-filter / 22.05 kHz fallbacks aren't needed.  Disassemble with objdump -m armv5te, or v5 instructions show as UNDEFINED.
     5. Card volumes.  The apps used the first VFS volume only; they now use the first one with a
@@ -320,7 +320,7 @@ DIRECT_FIXPOINT off as configure's default).
 - libsidplay 1 already has a fixed-point filter (build without `SID_FPUFILTER`), so the
   "no FPU" work is mostly done; floats are left only in table set-up.
 - Default filter: Fs 400, Fm 60, Ft 0.05.  No oversampling in libsidplay 1 (a SIDPLAY/w feature).
-- Test tunes: tests/tunes/user (the user's own, kept out of the repository).
+- Test tunes: tests/tunes/user (the developer's own, kept out of the repository).
 - Palm tools (2026-11-07): in %LOCALAPPDATA%\Programs\PalmDev (README.md there).  ARM core: GCC 15.2
   arm-none-eabi, native Windows, works for XScale.  68k app: Dmitry Grinberg's GCC 9.1 + PilRC 3.3
   (palm2000 dev package v3) in WSL Ubuntu 24.04: hello world built and ran in the TX simulator.  SDKs 1.0-5r4 + PalmOne SDK unpacked.
@@ -330,7 +330,7 @@ Play C64 SID tunes (PSID files, as in the HVSC collection) on:
 - **Palm TX**: Palm OS 5.4.9 (with the Enterprise Security Update), 312 MHz XScale ARM, 320x480.
 
 ## The sound: SIDPLAY/w "original" mode, not reSID
-The user has listened with SIDPLAY/w (the last original version, 7 Nov 2002) for twenty years.
+The developer has listened with SIDPLAY/w (the last original version, 7 Nov 2002) for twenty years.
 He prefers its original emulation (libsidplay 1.x, Michael Schwendt) to reSID, and later
 SIDPLAY versions can't switch reSID off.  So the target is that sound:
 - waveforms computed per output sample from idealised shapes (not cycle by cycle);
@@ -341,7 +341,7 @@ It is also much cheaper than reSID, which suits a handheld.
 ## Plan
 - **One portable C core:** a 6502 that runs the tune's init and play routines, a SID emulation,
   a PSID loader (subtunes; song lengths later), and a fixed-point mixer (the TX's ARM has no FPU).
-- **A PC build of the core** that writes WAV files.  The user compares them with SIDPLAY/w on
+- **A PC build of the core** that writes WAV files.  The developer compares them with SIDPLAY/w on
   tunes he knows; the filter will need the most tuning by ear.
 - **Palm front end:** a 68k app with the core as native ARM code, sound through the Sound Manager's streaming calls, files from the SD card
   (VFS Manager), and a song list.  The desktop Palm OS 5 simulator can't run ARM code, so the sound
@@ -353,10 +353,10 @@ GPL, so the player can use libsidplay 1's own engine and sound like SIDPLAY/w's 
 not an imitation.  Match libsidplay 1.36's GPL version and keep its notices.
 
 ## Test tunes
-Tunes from the user's own collection, in tests/tunes/user: they aren't ours to publish, so they
+Tunes from the developer's own collection, in tests/tunes/user: they aren't ours to publish, so they
 stay out of the repository.  tests/test_render.py skips any that are missing, and reads extra local
 cases from tests/tunes/user/local_cases.json if it's there.
-2026-11-15: the game tunes were replaced by the user's current copies, the HVSC versions (the earlier
+2026-11-15: the game tunes were replaced by the developer's current copies, the HVSC versions (the earlier
 copies are kept locally, outside the tests).  Their checksums didn't change: the HVSC files differ only
 in header text and flags over the test's length.  The same day `test_render.py --golden` was found to
 write the local cases into tests/golden.json ("x and local or golden" is golden while local is still an

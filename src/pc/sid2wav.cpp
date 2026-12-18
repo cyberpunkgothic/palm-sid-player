@@ -5,7 +5,7 @@
 //   -s N       subtune (default: the tune's start song)
 //   -t SEC     length in seconds (default 120)
 //   -r HZ      sample rate (default 44100)
-//   -6581      6581 waveforms (default 8580, as in the user's SIDPLAY/w)
+//   -6581      6581 waveforms (default 8580, as in the developer's SIDPLAY/w)
 //   -nofilter  filter off
 //   -bright    the Bright filter curve (reSIDfp's cutoff curve for the chip in use)
 //   -resid     reSID 0.16 makes the sound (src/core/residengine.cpp; the core build only)
